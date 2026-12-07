@@ -503,6 +503,8 @@ def derivar():
         D["salario_real_ia"] = var(D["salario_real"], 12)
     blue, ofi = ser("blue"), ser("oficial")
     D["brecha"] = {p: blue[p] / ofi[p] - 1 for p in blue if p in ofi and ofi[p]}
+    mep = ser("mep")
+    D["brecha_mep"] = {p: mep[p] / ofi[p] - 1 for p in mep if p in ofi and ofi[p]}
     if ipc_:
         ult = max(ipc_)
         D["blue_real"] = {p: blue[p] * ipc_[ult] / ipc_[p] for p in blue if p in ipc_}   # pesos del último IPC
@@ -587,6 +589,7 @@ def main():
               ("Población", poblacion), ("Salarios", salarios),
               ("Dólar blue", dolar("blue", "blue", "Dólar blue")),
               ("Dólar oficial", dolar("oficial", "oficial", "Dólar oficial")),
+              ("Dólar MEP", dolar("bolsa", "mep", "Dólar MEP (bolsa)")),
               ("Riesgo país", riesgo_pais), ("BCRA", bcra),
               ("RIPTE", series_ar("ripte", "158.1_REPTE_0_0_5", "RIPTE (salario promedio de trabajadores estables)", "$ por mes", "Secretaría de Trabajo (datos.gob.ar)")),
               ("Salario mínimo", series_ar("smvm", "57.1_SMVMM_0_M_34", "Salario mínimo, vital y móvil", "$ por mes", "Secretaría de Trabajo (datos.gob.ar)")),

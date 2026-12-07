@@ -50,6 +50,14 @@ h2 { font-size: 22px; margin: 30px 0 4px; letter-spacing: -0.01em; }
 .kpi .lbl { color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
 .kpi .val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 3px 0 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi .sub { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.kpi.span-2 { grid-column: span 2; } .kpi.span-3 { grid-column: span 3; }
+@media (max-width: 1100px) { .kpis { grid-auto-flow: row dense; } }
+@media (max-width: 620px) { .kpi.span-2, .kpi.span-3 { grid-column: 1 / -1; } }
+.kpi .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 2px 14px; margin-top: 2px; }
+.kpi .mini { color: var(--text-2); font-size: 12px; font-weight: 600; margin-top: 3px; }
+.kpi .linea { color: var(--text-2); font-size: 12.5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--grid); }
+.kpi .linea b { color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi .neg { color: var(--s8); } .kpi .pos { color: var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h3 { font-size: 17px; margin: 0; }
 .card .nota { color: var(--muted); font-size: 13.5px; margin: 2px 0 10px; }
@@ -242,29 +250,45 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       "Riesgo país": "riesgo", "Reservas del BCRA": "reservas", "Canasta básica en dólares": "cbt_usd" };
     const add = (lbl, val, sub, met) => { const d = DEST[lbl];
       t.push(`<div class="kpi"${met ? ` title="${met}${d ? " Tocá para ver el gráfico." : ""}"` : ""}${d ? ` data-dest="a:${d}" role="button" tabindex="0"` : ""}><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`); };
+    function grupo(lbl, ancho, dest, met, cols, linea) {
+      t.push(`<div class="kpi span-${ancho}" title="${met} Tocá para ver el gráfico." data-dest="${dest}" role="button" tabindex="0"><div class="lbl">${lbl}</div>
+        <div class="cols">${cols.map(([n, v, sb]) => `<div><div class="mini">${n}</div><div class="val">${v}</div><div class="sub">${sb}</div></div>`).join("")}</div>
+        ${linea ? `<div class="linea">${linea}</div>` : ""}</div>`);
+    }
+    function empleo() {
+      const sp = S("empleo_privado"), sg = S("empleo_publico");
+      if (!Object.keys(sp).length) return null;
+      const dif = (o) => { const [k, v] = ult(o); const base = o["2023-11"], a = o[(+k.slice(0, 4) - 1) + k.slice(4)];
+        return { k, v, desde: base == null ? null : v - base, ia: a == null ? null : v - a }; };
+      const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
+      const p = dif(sp), cols = [["Privado", miles(p.desde), "desde nov 2023 · " + per(p.k)]];
+      let linea = `Último año: privado ${miles(p.ia)}`;
+      if (Object.keys(sg).length) { const g = dif(sg); linea += ` · público ${miles(g.ia)}`; cols.push(["Público", miles(g.desde), "desde nov 2023"]); }
+      return { cols, linea };
+    }
+    function pobreza() {
+  const [k, v] = ult(S("pobreza"));
+    add("Pobreza (personas)", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · indigencia: ${ult(S("indigencia"))[1] == null ? "s/d" : fNum(ult(S("indigencia"))[1], 1) + "%"}`, "EPH del INDEC: % de personas bajo la línea de pobreza (canasta básica total), por semestre.");
+    }
     let [k, v] = ult(V("emae_ia"));
     add("Actividad económica (EMAE)", fPct(v, 1, true), `${per(k)} · vs. mismo mes del año anterior`, "EMAE del INDEC, serie original. Variación contra el mismo mes del año anterior.");
-    [k, v] = ult(V("ipc_m"));
-    add("Inflación mensual", fPct(v), `${per(k)}`, "IPC nacional del INDEC, nivel general, contra el mes anterior.");
-    [k, v] = ult(V("ipc_ia"));
-    add("Inflación interanual", fPct(v), `${per(k)} · hace un año: ${fPct(hace12(V("ipc_ia"), k))}`, "IPC contra el mismo mes del año anterior.");
-    [k, v] = ult(V("ipc_3m_anual"));
-    add("Inflación anualizada (3 meses)", fPct(v), `${per(k)} · ritmo de los últimos 3 meses llevado a un año`, "(IPC del mes / IPC de 3 meses antes) elevado a la 4, menos 1.");
-    [k, v] = ult(V("ipc_acum_anio"));
-    add("Inflación acumulada del año", fPct(v), `enero a ${per(k)}`, "IPC del último mes contra diciembre del año anterior.");
+    const emp = empleo();
+    const [km_, vm_] = ult(V("ipc_m")), [ki_, vi_] = ult(V("ipc_ia")), [ka_, va_] = ult(V("ipc_acum_anio"));
+    grupo("Inflación", emp ? 2 : 3, "a:inf_m", "IPC nacional del INDEC, nivel general. Mensual: contra el mes anterior. Interanual: contra el mismo mes del año anterior. Acumulada: contra diciembre del año anterior.",
+      [["Mensual", fPct(vm_), per(km_)], ["Interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], ["Acumulada del año", fPct(va_), "enero a " + per(ka_)]]);
     [k, v] = ult(V("salario_real_ia"));
     add("Salario real", fPct(v, 1, true), `${per(k)} · vs. un año antes, descontada la inflación`, "Índice de salarios total del INDEC dividido por el IPC, contra el mismo mes del año anterior.");
+    if (emp) grupo("Empleo registrado", 2, "a:empleo", "Puestos asalariados registrados (SIPA, Secretaría de Trabajo). Variación en cantidad de puestos desde noviembre 2023 y en el último año.", emp.cols, emp.linea);
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.");
-    [k, v] = ult(S("pobreza"));
-    add("Pobreza (personas)", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · indigencia: ${ult(S("indigencia"))[1] == null ? "s/d" : fNum(ult(S("indigencia"))[1], 1) + "%"}`, "EPH del INDEC: % de personas bajo la línea de pobreza (canasta básica total), por semestre.");
-    const bd = D.series.blue && D.series.blue.ultimo_diario;
-    [k, v] = ult(V("blue_ia"));
-    add("Dólar blue", bd ? "$" + fNum(bd.valor) : "s/d", `${bd ? bd.fecha.split("-").reverse().join("/") : ""} · interanual: ${fPct(v, 1, true)}`, "Venta del último día (ArgentinaDatos). Interanual: promedio del mes contra el mismo mes del año anterior.");
-    const ub = (D.series.blue || {}).diario || {}, uo = (D.series.oficial || {}).diario || {}, um = (D.series.mayorista || {}).diario || {};
-    const fb = Object.keys(ub).filter((x) => uo[x]).sort().pop(), fm = Object.keys(um).sort().pop();
-    if (fb) add("Brecha cambiaria", fPct(ub[fb] / uo[fb] - 1), `${fb.split("-").reverse().join("/")} · vs. mayorista: ${fm ? fPct(ub[fb] / um[fm] - 1) : "s/d"}`, "Blue sobre oficial minorista del Banco Nación del mismo día. Entre paréntesis, blue sobre el último mayorista del BCRA.");
-    else { [k, v] = ult(V("brecha")); add("Brecha cambiaria", fPct(v), `${per(k)} · promedio del mes`); }
+    if (!emp) pobreza();
+    const dd = (id) => (D.series[id] || {}).ultimo_diario, fd = (x) => x ? x.fecha.split("-").reverse().join("/") : "";
+    const o = dd("oficial"), m = dd("mep"), b = dd("blue");
+    const br = (x) => x && o && o.valor ? fPct(x.valor / o.valor - 1) : "s/d";
+    grupo("Dólar", emp ? 2 : 3, "a:dolares", "Venta del último día. Oficial: minorista del Banco Nación. MEP: dólar bolsa. Blue: informal. Fuente: ArgentinaDatos. Brecha: cada uno sobre el oficial del mismo día.",
+      [["Oficial", o ? "$" + fNum(o.valor) : "s/d", fd(o)], ["MEP", m ? "$" + fNum(m.valor) : "s/d", fd(m)], ["Blue", b ? "$" + fNum(b.valor) : "s/d", fd(b)]],
+      `Brecha con el oficial: MEP <b>${br(m)}</b> · Blue <b>${br(b)}</b>`);
+    if (emp) pobreza();
     const rd = D.series.riesgo && D.series.riesgo.ultimo_diario;
     add("Riesgo país", rd ? fNum(rd.valor) + " pb" : "s/d", rd ? "cierre del " + rd.fecha.split("-").reverse().join("/") : "", "EMBI de JP Morgan para Argentina, último dato publicado por ArgentinaDatos (llega con un día de atraso).");
     const res = D.series.reservas && D.series.reservas.diario;
@@ -398,8 +422,10 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       () => dibujar("c_exp", "line", [{ label: "Dólar blue", data: rebase(S("blue")), color: "--s1" }, { label: "Precios (IPC)", data: rebase(S("ipc")), color: "--s2" }, { label: "Salarios", data: rebase(S("salarios")), color: "--s3" }], (v) => fNum(v))],
     ["Dólar y mercado", "blue_real", "Dólar blue: nominal y a precios de hoy", "$ por USD, promedio mensual. \"A precios de hoy\" ajusta por inflación · ArgentinaDatos",
       () => dibujar("c_exp", "line", [{ label: "Nominal", data: filtra(S("blue")), color: "--s1" }, { label: "A precios de hoy", data: filtra(V("blue_real")), color: "--s2" }], (v) => "$" + fNum(v))],
-    ["Dólar y mercado", "brecha", "Brecha cambiaria", "Promedio mensual del blue sobre promedio mensual del oficial (Banco Nación), %",
-      () => dibujar("c_exp", "line", [{ label: "Brecha", data: filtra(V("brecha")), color: "--s7" }], pct)],
+    ["Dólar y mercado", "dolares", "Dólar oficial, MEP y blue", "$ por USD, promedio mensual de la venta · ArgentinaDatos",
+      () => dibujar("c_exp", "line", [{ label: "Oficial", data: filtra(S("oficial")), color: "--s3" }, { label: "MEP", data: filtra(S("mep")), color: "--s7" }, { label: "Blue", data: filtra(S("blue")), color: "--s1" }], (v) => "$" + fNum(v))],
+    ["Dólar y mercado", "brecha", "Brecha cambiaria", "Promedio mensual del MEP y del blue sobre el promedio mensual del oficial (Banco Nación), %",
+      () => dibujar("c_exp", "line", [{ label: "Blue sobre oficial", data: filtra(V("brecha")), color: "--s1" }, { label: "MEP sobre oficial", data: filtra(V("brecha_mep")), color: "--s7" }], pct)],
     ["Dólar y mercado", "riesgo", "Riesgo país", "Puntos básicos, promedio mensual · ArgentinaDatos",
       () => dibujar("c_exp", "line", [{ label: "Riesgo país", data: filtra(S("riesgo")), color: "--s8" }], (v) => fNum(v))],
     ["Dólar y mercado", "reservas", "Reservas internacionales del BCRA", "Millones de dólares, dato diario · BCRA",
