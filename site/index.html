@@ -258,12 +258,14 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     function empleo() {
       const sp = S("empleo_privado"), sg = S("empleo_publico");
       if (!Object.keys(sp).length) return null;
-      const dif = (o) => { const [k, v] = ult(o); const base = o["2023-11"], a = o[(+k.slice(0, 4) - 1) + k.slice(4)];
-        return { k, v, desde: base == null ? null : v - base, ia: a == null ? null : v - a }; };
+      // desde nov 2023: serie desestacionalizada (compara meses distintos); último año: serie original, mismo mes
+      const dif = (o, de) => { const [k, v] = ult(o); const a = o[(+k.slice(0, 4) - 1) + k.slice(4)];
+        const d = Object.keys(de).length ? de : o, vd = d[k] ?? ult(d)[1], base = d["2023-11"];
+        return { k, v, desde: base == null ? null : vd - base, ia: a == null ? null : v - a }; };
       const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
-      const p = dif(sp), cols = [["Privado", miles(p.desde), "desde nov 2023 · " + per(p.k)]];
+      const p = dif(sp, S("empleo_privado_de")), cols = [["Privado", miles(p.desde), "desde nov 2023 · " + per(p.k)]];
       let linea = `Último año: privado ${miles(p.ia)}`;
-      if (Object.keys(sg).length) { const g = dif(sg); linea += ` · público ${miles(g.ia)}`; cols.push(["Público", miles(g.desde), "desde nov 2023"]); }
+      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.ia)}`; cols.push(["Público", miles(g.desde), "desde nov 2023"]); }
       return { cols, linea };
     }
     function pobreza() {
@@ -278,7 +280,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       [["Mensual", fPct(vm_), per(km_)], ["Interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], ["Acumulada del año", fPct(va_), "enero a " + per(ka_)]]);
     [k, v] = ult(V("salario_real_ia"));
     add("Salario real", fPct(v, 1, true), `${per(k)} · vs. un año antes, descontada la inflación`, "Índice de salarios total del INDEC dividido por el IPC, contra el mismo mes del año anterior.");
-    if (emp) grupo("Empleo registrado", 2, "a:empleo", "Puestos asalariados registrados (SIPA, Secretaría de Trabajo). Variación en cantidad de puestos desde noviembre 2023 y en el último año.", emp.cols, emp.linea);
+    if (emp) grupo("Empleo registrado", 2, "a:empleo", "Asalariados registrados (SIPA, Secretaría de Trabajo), en miles de puestos. Desde noviembre 2023: serie desestacionalizada. Último año: mismo mes del año anterior, serie original.", emp.cols, emp.linea);
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.");
     if (!emp) pobreza();

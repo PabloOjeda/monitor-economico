@@ -484,17 +484,6 @@ def sipa():
     if not contenido:
         raise RuntimeError("no se encontró la planilla del SIPA de los últimos meses")
     wb = openpyxl.load_workbook(io.BytesIO(contenido), read_only=True, data_only=True)
-    hoja = next(ws for ws in wb.worksheets if ws.title.strip().upper().startswith("T.2.1"))
-    filas = list(hoja.iter_rows(values_only=True))
-    enc = next(f for f in filas if f and str(f[0]).strip().lower().startswith("per"))
-    cols = {i: txt(c) for i, c in enumerate(enc) if c}
-    def col(*palabras):
-        return next(i for i, c in cols.items() if all(p in c for p in palabras))
-    pedidos = {"empleo_privado": (col("asalariado", "privado"), "Asalariados registrados del sector privado"),
-               "empleo_publico": (col("asalariado", "públic"), "Asalariados registrados del sector público"),
-               "empleo_casas": (col("casas particulares"), "Empleo registrado en casas particulares"),
-               "empleo_monotributo": (next(i for i, c in cols.items() if "monotrib" in c and "social" not in c), "Monotributistas"),
-               "empleo_total": (col("total"), "Total de personas con trabajo registrado")}
     meses = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12}
 
     def periodo(v):                              # la columna mezcla fechas de Excel y textos tipo "may-17" o "jul-26*"
@@ -506,13 +495,28 @@ def sipa():
             return f"{a + 2000 if a < 100 else a}-{meses[m.group(1)]:02d}"
         return None
 
-    for id_, (i, nombre) in pedidos.items():
-        datos = {}
-        for f in filas:
-            k = periodo(f[0]) if f else None
-            if k and len(f) > i and isinstance(f[i], (int, float)):
-                datos[k] = float(f[i])
-        guardar(id_, nombre, "miles de personas", "M", f"Secretaría de Trabajo (SIPA, planilla {mes_pub})", dict(sorted(datos.items())))
+    for hoja_id, sufijo, aclaracion, solo in (("T.2.1", "", "", None),
+                                              ("T.2.2", "_de", " (desestacionalizado)", ("empleo_privado", "empleo_publico"))):
+        hoja = next(ws for ws in wb.worksheets if ws.title.strip().upper().startswith(hoja_id))
+        filas = list(hoja.iter_rows(values_only=True))
+        enc = next(f for f in filas if f and str(f[0]).strip().lower().startswith("per"))
+        cols = {i: txt(c) for i, c in enumerate(enc) if c}
+        def col(*palabras):
+            return next(i for i, c in cols.items() if all(p in c for p in palabras))
+        pedidos = {"empleo_privado": (col("asalariado", "privado"), "Asalariados registrados del sector privado"),
+                   "empleo_publico": (col("asalariado", "públic"), "Asalariados registrados del sector público"),
+                   "empleo_casas": (col("casas particulares"), "Empleo registrado en casas particulares"),
+                   "empleo_monotributo": (next(i for i, c in cols.items() if "monotrib" in c and "social" not in c), "Monotributistas"),
+                   "empleo_total": (col("total"), "Total de personas con trabajo registrado")}
+        for id_, (i, nombre) in pedidos.items():
+            if solo and id_ not in solo:
+                continue
+            datos = {}
+            for f in filas:
+                k = periodo(f[0]) if f else None
+                if k and len(f) > i and isinstance(f[i], (int, float)):
+                    datos[k] = float(f[i])
+            guardar(id_ + sufijo, nombre + aclaracion, "miles de personas", "M", f"Secretaría de Trabajo (SIPA, planilla {mes_pub})", dict(sorted(datos.items())))
 
 
 def plazo_fijo_bancos():
