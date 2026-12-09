@@ -13,7 +13,7 @@ Uso local:   set INDEC_TOKEN=...   (Windows)  /  export INDEC_TOKEN=...  (Linux/
              python scripts/actualizar.py
 Solo usa la biblioteca estándar de Python (no hace falta instalar nada).
 """
-import csv, io, json, os, sys, time, urllib.parse, urllib.request
+import csv, io, json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import date, datetime, timezone
 
 ANIO_INICIO = 2017
@@ -495,11 +495,23 @@ def sipa():
                "empleo_casas": (col("casas particulares"), "Empleo registrado en casas particulares"),
                "empleo_monotributo": (next(i for i, c in cols.items() if "monotrib" in c and "social" not in c), "Monotributistas"),
                "empleo_total": (col("total"), "Total de personas con trabajo registrado")}
+    meses = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12}
+
+    def periodo(v):                              # la columna mezcla fechas de Excel y textos tipo "may-17" o "jul-26*"
+        if hasattr(v, "year"):
+            return f"{v.year}-{v.month:02d}"
+        m = re.match(r"\s*([a-zá]{3})[a-zá]*[\s.\-/]*(\d{2}|\d{4})\b", str(v or "").lower())
+        if m and m.group(1) in meses:
+            a = int(m.group(2))
+            return f"{a + 2000 if a < 100 else a}-{meses[m.group(1)]:02d}"
+        return None
+
     for id_, (i, nombre) in pedidos.items():
         datos = {}
         for f in filas:
-            if f and hasattr(f[0], "year") and len(f) > i and isinstance(f[i], (int, float)):
-                datos[f"{f[0].year}-{f[0].month:02d}"] = float(f[i])
+            k = periodo(f[0]) if f else None
+            if k and len(f) > i and isinstance(f[i], (int, float)):
+                datos[k] = float(f[i])
         guardar(id_, nombre, "miles de personas", "M", f"Secretaría de Trabajo (SIPA, planilla {mes_pub})", dict(sorted(datos.items())))
 
 
