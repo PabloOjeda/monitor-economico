@@ -1,0 +1,26 @@
+name: Sondeo de fuentes (temporal)
+on:
+  push:
+    branches: [sondeo-fuentes]
+jobs:
+  sondeo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar datos.gob.ar
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse
+          UA={"User-Agent":"monitor-economico/1.0"}
+          def get(u):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
+                      return json.loads(r.read().decode("utf-8","replace"))
+              except Exception as e:
+                  return {"error": str(e)}
+          r=get("https://apis.datos.gob.ar/series/api/series/?ids=158.1_REPTE_0_0_5&last=2&format=json"); print("RIPTE:", str(r)[:200])
+          for q in ["asalariados sector privado","asalariados sector publico","trabajadores registrados","sipa","asalariados registrados"]:
+              r=get("https://apis.datos.gob.ar/series/api/search/?limit=40&q="+urllib.parse.quote(q))
+              print("\n## ", q, r.get("count"), r.get("error",""))
+              for x in r.get("data",[]):
+                  f=x["field"]; print("  ", f["id"], "|", f.get("description"), "|", f.get("frequency"), "|", f.get("time_index_end"), "|", x["dataset"]["title"])
+          PY
