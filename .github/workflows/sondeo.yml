@@ -6,29 +6,17 @@ jobs:
   sondeo:
     runs-on: ubuntu-latest
     steps:
-      - name: Probar anexo SIPA
+      - name: Tipos de celdas T.2.1
         run: |
           pip install -q openpyxl
           python3 - <<'PY'
           import urllib.request, io, openpyxl
-          UA={"User-Agent":"Mozilla/5.0"}
-          for yymm in ["2609","2608"]:
-              u=f"https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_{yymm}_estadisticas.xlsx"
-              try:
-                  b=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read()
-              except Exception as e:
-                  print(yymm,"ERROR",e); continue
-              print(yymm,"OK",len(b))
-              wb=openpyxl.load_workbook(io.BytesIO(b),read_only=True,data_only=True)
-              for ws in wb.worksheets:
-                  rows=list(ws.iter_rows(values_only=True))
-                  print("\n=== HOJA", ws.title, len(rows), "filas")
-                  for r in rows[:14]:
-                      vals=[str(v)[:28] for v in r if v is not None]
-                      if vals: print("   ", " | ".join(vals[:12]))
-                  print("    ... ultimas:")
-                  for r in rows[-4:]:
-                      vals=[str(v)[:28] for v in r if v is not None]
-                      if vals: print("   ", " | ".join(vals[:12]))
-              break
+          u="https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_2608_estadisticas.xlsx"
+          b=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=90).read()
+          wb=openpyxl.load_workbook(io.BytesIO(b),read_only=True,data_only=True)
+          ws=next(w for w in wb.worksheets if w.title.strip().upper().startswith("T.2.1"))
+          rows=list(ws.iter_rows(values_only=True))
+          for i,r in enumerate(rows):
+              if i<6 or 60<i<90 or i>len(rows)-12:
+                  print(i, [(type(v).__name__, str(v)[:22]) for v in r[:4]])
           PY
