@@ -418,6 +418,8 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       () => dibujar("c_exp", "bar", [{ label: "Pobreza", data: filtra(S("pobreza")), color: "--s1" }, { label: "Indigencia", data: filtra(S("indigencia")), color: "--s2" }], (v) => fNum(v, 0) + "%")],
     ["Ingresos y costo de vida", "trabajo", "Trabajo: desocupación, subocupación e informalidad", "Tasas trimestrales, % · EPH INDEC",
       () => dibujar("c_exp", "line", [{ label: "Desocupación", data: filtra(S("desocupacion")), color: "--s1" }, { label: "Subocupación", data: filtra(S("subocupacion")), color: "--s2" }, { label: "Empleo informal", data: filtra(S("informal")), color: "--s3" }], (v) => fNum(v, 0) + "%")],
+    ["Ingresos y costo de vida", "empleo", "Empleo registrado: asalariados privados y públicos", "Miles de puestos, por mes (serie original) · SIPA, Secretaría de Trabajo",
+      () => dibujar("c_exp", "line", [{ label: "Asalariados privados", data: filtra(S("empleo_privado")), color: "--s1" }, { label: "Asalariados públicos", data: filtra(S("empleo_publico")), color: "--s3" }, { label: "Monotributistas", data: filtra(S("empleo_monotributo")), color: "--s7" }], (v) => fNum(v) + " mil")],
     ["Dólar y mercado", "base100", "Dólar, precios y salarios", "Primer mes del período elegido = 100",
       () => dibujar("c_exp", "line", [{ label: "Dólar blue", data: rebase(S("blue")), color: "--s1" }, { label: "Precios (IPC)", data: rebase(S("ipc")), color: "--s2" }, { label: "Salarios", data: rebase(S("salarios")), color: "--s3" }], (v) => fNum(v))],
     ["Dólar y mercado", "blue_real", "Dólar blue: nominal y a precios de hoy", "$ por USD, promedio mensual. \"A precios de hoy\" ajusta por inflación · ArgentinaDatos",

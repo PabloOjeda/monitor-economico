@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Instalar lector de planillas Excel
+        run: pip install -q openpyxl
       - name: Bajar datos y generar site/data/datos.json
         env:
           INDEC_TOKEN: ${{ secrets.INDEC_TOKEN }}

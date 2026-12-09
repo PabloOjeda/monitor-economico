@@ -463,6 +463,46 @@ def series_ar(id_, serie, nombre, unidad, fuente):
     return run
 
 
+def sipa():
+    """Trabajo registrado (SIPA) de la Secretaría de Trabajo: planilla anexa mensual, hoja T.2.1 (serie original, miles)."""
+    import openpyxl
+    hoy = HOY.replace(day=1)
+    contenido, mes_pub = None, None
+    for atras in range(0, 8):                    # la planilla sale con 3 a 4 meses de atraso: se prueba hacia atrás
+        a, m = hoy.year, hoy.month - atras
+        while m <= 0:
+            a, m = a - 1, m + 12
+        url = f"https://www.argentina.gob.ar/sites/default/files/trabajoregistrado_{a % 100:02d}{m:02d}_estadisticas.xlsx"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (monitor-economico)"})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                contenido, mes_pub = r.read(), f"{a}-{m:02d}"
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+    if not contenido:
+        raise RuntimeError("no se encontró la planilla del SIPA de los últimos meses")
+    wb = openpyxl.load_workbook(io.BytesIO(contenido), read_only=True, data_only=True)
+    hoja = next(ws for ws in wb.worksheets if ws.title.strip().upper().startswith("T.2.1"))
+    filas = list(hoja.iter_rows(values_only=True))
+    enc = next(f for f in filas if f and str(f[0]).strip().lower().startswith("per"))
+    cols = {i: txt(c) for i, c in enumerate(enc) if c}
+    def col(*palabras):
+        return next(i for i, c in cols.items() if all(p in c for p in palabras))
+    pedidos = {"empleo_privado": (col("asalariado", "privado"), "Asalariados registrados del sector privado"),
+               "empleo_publico": (col("asalariado", "públic"), "Asalariados registrados del sector público"),
+               "empleo_casas": (col("casas particulares"), "Empleo registrado en casas particulares"),
+               "empleo_monotributo": (next(i for i, c in cols.items() if "monotrib" in c and "social" not in c), "Monotributistas"),
+               "empleo_total": (col("total"), "Total de personas con trabajo registrado")}
+    for id_, (i, nombre) in pedidos.items():
+        datos = {}
+        for f in filas:
+            if f and hasattr(f[0], "year") and len(f) > i and isinstance(f[i], (int, float)):
+                datos[f"{f[0].year}-{f[0].month:02d}"] = float(f[i])
+        guardar(id_, nombre, "miles de personas", "M", f"Secretaría de Trabajo (SIPA, planilla {mes_pub})", dict(sorted(datos.items())))
+
+
 def plazo_fijo_bancos():
     f = get("https://api.argentinadatos.com/v1/finanzas/tasas/plazoFijo")
     lista = sorted(({"entidad": str(r.get("entidad", "")).title(), "tna_clientes": num(r.get("tnaClientes")),
@@ -593,7 +633,8 @@ def main():
               ("Riesgo país", riesgo_pais), ("BCRA", bcra),
               ("RIPTE", series_ar("ripte", "158.1_REPTE_0_0_5", "RIPTE (salario promedio de trabajadores estables)", "$ por mes", "Secretaría de Trabajo (datos.gob.ar)")),
               ("Salario mínimo", series_ar("smvm", "57.1_SMVMM_0_M_34", "Salario mínimo, vital y móvil", "$ por mes", "Secretaría de Trabajo (datos.gob.ar)")),
-              ("Plazo fijo por banco", plazo_fijo_bancos), ("FMI", fmi), ("Banco Mundial", banco_mundial)]
+              ("Plazo fijo por banco", plazo_fijo_bancos),
+              ("Empleo registrado (SIPA)", sipa), ("FMI", fmi), ("Banco Mundial", banco_mundial)]
     for nombre, fn in tareas:
         intentar(nombre, fn)
     derivados = derivar()
