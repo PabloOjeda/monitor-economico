@@ -263,13 +263,14 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       const dif = (o, de) => { const [k, v] = ult(o); const a = o[(+k.slice(0, 4) - 1) + k.slice(4)];
         const d = Object.keys(de).length ? de : o, vd = d[k] ?? ult(d)[1], base = d["2023-11"];
         return { k, v, desde: base == null ? null : vd - base, ia: a == null ? null : v - a }; };
+      const neutro = (x) => x == null ? "s/d" : `${x > 0 ? "+" : ""}${fNum(x, 0)} mil`;
       const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
       const p = dif(sp, S("empleo_privado_de")), hace = "vs. " + per((+p.k.slice(0, 4) - 1) + p.k.slice(4));
-      const cols = [["Empleo privado registrado", miles(p.ia), hace]];
+      const cols = [["Empleo privado registrado", neutro(p.ia), hace]];
       let linea = `De nov 2023 a ${per(p.k)}: privado ${miles(p.desde)}`;
-      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.desde)}`; cols.push(["Empleo público registrado", miles(g.ia), hace]); }
+      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.desde)}`; cols.push(["Empleo público registrado", neutro(g.ia), hace]); }
       const sm = S("empleo_monotributo");
-      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.desde)}`; cols.push(["Monotributistas", miles(q.ia), hace]); }
+      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.desde)}`; cols.push(["Monotributistas", neutro(q.ia), hace]); }
       return { cols, linea };
     }
     function pobreza() {
@@ -284,7 +285,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       [["Inflación mensual", fPct(vm_), per(km_)], ["Inflación interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], [`Inflación acumulada ${ka_ ? ka_.slice(0, 4) : ""}`, fPct(va_), "enero a " + per(ka_)]]);
     [k, v] = ult(V("salario_real_ia"));
     add("Salario real", fPct(v, 1, true), `${per(k)} · vs. un año antes, descontada la inflación`, "Índice de salarios total del INDEC dividido por el IPC, contra el mismo mes del año anterior.");
-    if (emp) grupo("Empleo registrado", 2, "a:empleo", "SIPA, Secretaría de Trabajo, en miles de personas. Privado y público: asalariados registrados. Monotributistas: personas inscriptas en el monotributo (sin monotributo social); los empleados que pueda tener un monotributista se cuentan como asalariados privados, no acá. Número grande: último dato contra el mismo mes del año anterior (serie original). Abajo, desde noviembre 2023: serie desestacionalizada.", emp.cols, emp.linea);
+    if (emp) grupo("Empleo registrado", 2, "a:empleo_ia", "SIPA, Secretaría de Trabajo, en miles de personas. Privado y público: asalariados registrados. Monotributistas: personas inscriptas en el monotributo (sin monotributo social); los empleados que pueda tener un monotributista se cuentan como asalariados privados, no acá. Número grande: último dato contra el mismo mes del año anterior (serie original). Abajo, desde noviembre 2023: serie desestacionalizada.", emp.cols, emp.linea);
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.");
     if (!emp) pobreza();
@@ -379,7 +380,10 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
         labels: extra.horizontal ? keys : keys.map(per),
         datasets: series.map((s) => ({
           label: s.label, data: keys.map((k) => s.data[k] ?? null), spanGaps: true,
-          borderColor: css(s.color), backgroundColor: css(s.color),
+          ...(() => { const c = css(s.color);   // barras de una sola serie: negativos en rojo, positivos en azul
+            if (tipo !== "bar" || series.length !== 1) return { borderColor: c, backgroundColor: c };
+            const col = keys.map((k) => s.data[k] < 0 ? css("--s8") : s.data[k] > 0 ? css("--accent") : css("--muted"));
+            return { borderColor: col, backgroundColor: col }; })(),
           borderWidth: oscuro() ? 2.75 : 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.25,
           borderRadius: tipo === "bar" ? 4 : 0, maxBarThickness: 28, skipNull: !!extra.skipNull
         }))
@@ -426,6 +430,9 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       () => dibujar("c_exp", "line", [{ label: "Desocupación", data: filtra(S("desocupacion")), color: "--s1" }, { label: "Subocupación", data: filtra(S("subocupacion")), color: "--s2" }, { label: "Empleo informal", data: filtra(S("informal")), color: "--s3" }], (v) => fNum(v, 0) + "%")],
     ["Ingresos y costo de vida", "empleo", "Empleo registrado: asalariados privados y públicos", "Miles de puestos, por mes (serie original) · SIPA, Secretaría de Trabajo",
       () => dibujar("c_exp", "line", [{ label: "Asalariados privados", data: filtra(S("empleo_privado")), color: "--s1" }, { label: "Asalariados públicos", data: filtra(S("empleo_publico")), color: "--s3" }, { label: "Monotributistas", data: filtra(S("empleo_monotributo")), color: "--s7" }], (v) => fNum(v) + " mil")],
+    ["Ingresos y costo de vida", "empleo_ia", "Empleo privado registrado: puestos ganados y perdidos en el año", "Miles de asalariados privados contra el mismo mes del año anterior · SIPA, Secretaría de Trabajo",
+      () => { const o = S("empleo_privado"), v = {}; for (const k in o) { const a = o[(+k.slice(0, 4) - 1) + k.slice(4)]; if (a != null) v[k] = o[k] - a; }
+        dibujar("c_exp", "bar", [{ label: "Variación anual", data: filtra(v), color: "--s1" }], (x) => (x > 0 ? "+" : "") + fNum(x) + " mil"); }],
     ["Dólar y mercado", "base100", "Dólar, precios y salarios", "Primer mes del período elegido = 100",
       () => dibujar("c_exp", "line", [{ label: "Dólar blue", data: rebase(S("blue")), color: "--s1" }, { label: "Precios (IPC)", data: rebase(S("ipc")), color: "--s2" }, { label: "Salarios", data: rebase(S("salarios")), color: "--s3" }], (v) => fNum(v))],
     ["Dólar y mercado", "blue_real", "Dólar blue: nominal y a precios de hoy", "$ por USD, promedio mensual. \"A precios de hoy\" ajusta por inflación · ArgentinaDatos",
