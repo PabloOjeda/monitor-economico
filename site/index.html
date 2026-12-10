@@ -264,13 +264,12 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
         const d = Object.keys(de).length ? de : o, vd = d[k] ?? ult(d)[1], base = d["2023-11"];
         return { k, v, desde: base == null ? null : vd - base, ia: a == null ? null : v - a }; };
       const neutro = (x) => x == null ? "s/d" : `${x > 0 ? "+" : ""}${fNum(x, 0)} mil`;
-      const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
       const p = dif(sp, S("empleo_privado_de")), hace = "vs. " + per((+p.k.slice(0, 4) - 1) + p.k.slice(4));
       const cols = [["Empleo privado registrado", neutro(p.ia), hace]];
-      let linea = `De nov 2023 a ${per(p.k)}: privado ${miles(p.desde)}`;
-      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.desde)}`; cols.push(["Empleo público registrado", neutro(g.ia), hace]); }
+      let linea = `De nov 2023 a ${per(p.k)}: privado <span>${neutro(p.desde)}</span>`;
+      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público <span>${neutro(g.desde)}</span>`; cols.push(["Empleo público registrado", neutro(g.ia), hace]); }
       const sm = S("empleo_monotributo");
-      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.desde)}`; cols.push(["Monotributistas", neutro(q.ia), hace]); }
+      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo <span>${neutro(q.desde)}</span>`; cols.push(["Monotributistas", neutro(q.ia), hace]); }
       return { cols, linea };
     }
     function pobreza() {
