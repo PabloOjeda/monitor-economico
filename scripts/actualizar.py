@@ -496,7 +496,7 @@ def sipa():
         return None
 
     for hoja_id, sufijo, aclaracion, solo in (("T.2.1", "", "", None),
-                                              ("T.2.2", "_de", " (desestacionalizado)", ("empleo_privado", "empleo_publico"))):
+                                              ("T.2.2", "_de", " (desestacionalizado)", ("empleo_privado", "empleo_publico", "empleo_monotributo"))):
         hoja = next(ws for ws in wb.worksheets if ws.title.strip().upper().startswith(hoja_id))
         filas = list(hoja.iter_rows(values_only=True))
         enc = next(f for f in filas if f and str(f[0]).strip().lower().startswith("per"))

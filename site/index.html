@@ -46,16 +46,16 @@ h2 { font-size: 22px; margin: 30px 0 4px; letter-spacing: -0.01em; }
 .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .kpis { grid-template-columns: 1fr 1fr; } }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 96px; }
-.kpi .lbl { color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 96px; display: flex; flex-direction: column; }
+/* título siempre de 2 líneas (en tarjetas sueltas y en cada columna de las agrupadas): así los números y las fechas quedan alineados */
+.kpi .lbl { color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 1.3; min-height: 2.6em; }
 .kpi .val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 3px 0 1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi .sub { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .kpi.span-2 { grid-column: span 2; } .kpi.span-3 { grid-column: span 3; }
 @media (max-width: 1100px) { .kpis { grid-auto-flow: row dense; } }
-@media (max-width: 620px) { .kpi.span-2, .kpi.span-3 { grid-column: 1 / -1; } }
-.kpi .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 2px 14px; margin-top: 2px; }
-.kpi .mini { color: var(--text-2); font-size: 12px; font-weight: 600; margin-top: 3px; }
-.kpi .linea { color: var(--text-2); font-size: 12.5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--grid); }
+@media (max-width: 620px) { .kpi.span-2, .kpi.span-3 { grid-column: 1 / -1; } .kpi .cols .lbl { min-height: 3.9em; } }
+.kpi .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 2px 14px; padding-bottom: 6px; }
+.kpi .linea { color: var(--text-2); font-size: 12.5px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--grid); }
 .kpi .linea b { color: var(--text); font-variant-numeric: tabular-nums; }
 .kpi .neg { color: var(--s8); } .kpi .pos { color: var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
@@ -251,8 +251,8 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     const add = (lbl, val, sub, met) => { const d = DEST[lbl];
       t.push(`<div class="kpi"${met ? ` title="${met}${d ? " Tocá para ver el gráfico." : ""}"` : ""}${d ? ` data-dest="a:${d}" role="button" tabindex="0"` : ""}><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`); };
     function grupo(lbl, ancho, dest, met, cols, linea) {
-      t.push(`<div class="kpi span-${ancho}" title="${met} Tocá para ver el gráfico." data-dest="${dest}" role="button" tabindex="0"><div class="lbl">${lbl}</div>
-        <div class="cols">${cols.map(([n, v, sb]) => `<div><div class="mini">${n}</div><div class="val">${v}</div><div class="sub">${sb}</div></div>`).join("")}</div>
+      t.push(`<div class="kpi span-${ancho}" title="${met} Tocá para ver el gráfico." data-dest="${dest}" role="button" tabindex="0" aria-label="${lbl}">
+        <div class="cols">${cols.map(([n, v, sb]) => `<div><div class="lbl">${n}</div><div class="val">${v}</div><div class="sub">${sb}</div></div>`).join("")}</div>
         ${linea ? `<div class="linea">${linea}</div>` : ""}</div>`);
     }
     function empleo() {
@@ -263,9 +263,11 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
         const d = Object.keys(de).length ? de : o, vd = d[k] ?? ult(d)[1], base = d["2023-11"];
         return { k, v, desde: base == null ? null : vd - base, ia: a == null ? null : v - a }; };
       const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
-      const p = dif(sp, S("empleo_privado_de")), cols = [["Privado", miles(p.desde), "desde nov 2023 · " + per(p.k)]];
-      let linea = `Último año: privado ${miles(p.ia)}`;
-      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.ia)}`; cols.push(["Público", miles(g.desde), "desde nov 2023"]); }
+      const p = dif(sp, S("empleo_privado_de")), cols = [["Empleo privado registrado", miles(p.desde), "desde nov 2023"]];
+      let linea = `Último año, a ${per(p.k)}: privado ${miles(p.ia)}`;
+      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.ia)}`; cols.push(["Empleo público registrado", miles(g.desde), "desde nov 2023"]); }
+      const sm = S("empleo_monotributo");
+      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.ia)}`; cols.push(["Monotributistas", miles(q.desde), "desde nov 2023"]); }
       return { cols, linea };
     }
     function pobreza() {
@@ -277,10 +279,10 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     const emp = empleo();
     const [km_, vm_] = ult(V("ipc_m")), [ki_, vi_] = ult(V("ipc_ia")), [ka_, va_] = ult(V("ipc_acum_anio"));
     grupo("Inflación", emp ? 2 : 3, "a:inf_m", "IPC nacional del INDEC, nivel general. Mensual: contra el mes anterior. Interanual: contra el mismo mes del año anterior. Acumulada: contra diciembre del año anterior.",
-      [["Mensual", fPct(vm_), per(km_)], ["Interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], ["Acumulada del año", fPct(va_), "enero a " + per(ka_)]]);
+      [["Inflación mensual", fPct(vm_), per(km_)], ["Inflación interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], [`Inflación acumulada ${ka_ ? ka_.slice(0, 4) : ""}`, fPct(va_), "enero a " + per(ka_)]]);
     [k, v] = ult(V("salario_real_ia"));
     add("Salario real", fPct(v, 1, true), `${per(k)} · vs. un año antes, descontada la inflación`, "Índice de salarios total del INDEC dividido por el IPC, contra el mismo mes del año anterior.");
-    if (emp) grupo("Empleo registrado", 2, "a:empleo", "Asalariados registrados (SIPA, Secretaría de Trabajo), en miles de puestos. Desde noviembre 2023: serie desestacionalizada. Último año: mismo mes del año anterior, serie original.", emp.cols, emp.linea);
+    if (emp) grupo("Empleo registrado", 2, "a:empleo", "SIPA, Secretaría de Trabajo, en miles de personas. Privado y público: asalariados registrados. Monotributistas: personas inscriptas en el monotributo (sin monotributo social); los empleados que pueda tener un monotributista se cuentan como asalariados privados, no acá. Desde noviembre 2023: serie desestacionalizada. Último año: mismo mes del año anterior, serie original.", emp.cols, emp.linea);
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.");
     if (!emp) pobreza();
@@ -288,7 +290,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     const o = dd("oficial"), m = dd("mep"), b = dd("blue");
     const br = (x) => x && o && o.valor ? fPct(x.valor / o.valor - 1) : "s/d";
     grupo("Dólar", emp ? 2 : 3, "a:dolares", "Venta del último día. Oficial: minorista del Banco Nación. MEP: dólar bolsa. Blue: informal. Fuente: ArgentinaDatos. Brecha: cada uno sobre el oficial del mismo día.",
-      [["Oficial", o ? "$" + fNum(o.valor) : "s/d", fd(o)], ["MEP", m ? "$" + fNum(m.valor) : "s/d", fd(m)], ["Blue", b ? "$" + fNum(b.valor) : "s/d", fd(b)]],
+      [["Dólar oficial", o ? "$" + fNum(o.valor) : "s/d", fd(o)], ["Dólar MEP", m ? "$" + fNum(m.valor) : "s/d", fd(m)], ["Dólar blue", b ? "$" + fNum(b.valor) : "s/d", fd(b)]],
       `Brecha con el oficial: MEP <b>${br(m)}</b> · Blue <b>${br(b)}</b>`);
     if (emp) pobreza();
     const rd = D.series.riesgo && D.series.riesgo.ultimo_diario;
