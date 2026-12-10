@@ -57,6 +57,7 @@ h2 { font-size: 22px; margin: 30px 0 4px; letter-spacing: -0.01em; }
 .kpi .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 2px 14px; padding-bottom: 6px; }
 .kpi .linea { color: var(--text-2); font-size: 12.5px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--grid); }
 .kpi .linea b { color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi .linea span { white-space: nowrap; }
 .kpi .neg { color: var(--s8); } .kpi .pos { color: var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h3 { font-size: 17px; margin: 0; }
@@ -263,11 +264,12 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
         const d = Object.keys(de).length ? de : o, vd = d[k] ?? ult(d)[1], base = d["2023-11"];
         return { k, v, desde: base == null ? null : vd - base, ia: a == null ? null : v - a }; };
       const miles = (x) => x == null ? "s/d" : `<span class="${x < 0 ? "neg" : "pos"}">${x > 0 ? "+" : ""}${fNum(x, 0)} mil</span>`;
-      const p = dif(sp, S("empleo_privado_de")), cols = [["Empleo privado registrado", miles(p.desde), "desde nov 2023"]];
-      let linea = `Último año, a ${per(p.k)}: privado ${miles(p.ia)}`;
-      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.ia)}`; cols.push(["Empleo público registrado", miles(g.desde), "desde nov 2023"]); }
+      const p = dif(sp, S("empleo_privado_de")), hace = "vs. " + per((+p.k.slice(0, 4) - 1) + p.k.slice(4));
+      const cols = [["Empleo privado registrado", miles(p.ia), hace]];
+      let linea = `De nov 2023 a ${per(p.k)}: privado ${miles(p.desde)}`;
+      if (Object.keys(sg).length) { const g = dif(sg, S("empleo_publico_de")); linea += ` · público ${miles(g.desde)}`; cols.push(["Empleo público registrado", miles(g.ia), hace]); }
       const sm = S("empleo_monotributo");
-      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.ia)}`; cols.push(["Monotributistas", miles(q.desde), "desde nov 2023"]); }
+      if (Object.keys(sm).length) { const q = dif(sm, S("empleo_monotributo_de")); linea += ` · monotributo ${miles(q.desde)}`; cols.push(["Monotributistas", miles(q.ia), hace]); }
       return { cols, linea };
     }
     function pobreza() {
@@ -282,7 +284,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       [["Inflación mensual", fPct(vm_), per(km_)], ["Inflación interanual", fPct(vi_), "hace un año: " + fPct(hace12(V("ipc_ia"), ki_))], [`Inflación acumulada ${ka_ ? ka_.slice(0, 4) : ""}`, fPct(va_), "enero a " + per(ka_)]]);
     [k, v] = ult(V("salario_real_ia"));
     add("Salario real", fPct(v, 1, true), `${per(k)} · vs. un año antes, descontada la inflación`, "Índice de salarios total del INDEC dividido por el IPC, contra el mismo mes del año anterior.");
-    if (emp) grupo("Empleo registrado", 2, "a:empleo", "SIPA, Secretaría de Trabajo, en miles de personas. Privado y público: asalariados registrados. Monotributistas: personas inscriptas en el monotributo (sin monotributo social); los empleados que pueda tener un monotributista se cuentan como asalariados privados, no acá. Desde noviembre 2023: serie desestacionalizada. Último año: mismo mes del año anterior, serie original.", emp.cols, emp.linea);
+    if (emp) grupo("Empleo registrado", 2, "a:empleo", "SIPA, Secretaría de Trabajo, en miles de personas. Privado y público: asalariados registrados. Monotributistas: personas inscriptas en el monotributo (sin monotributo social); los empleados que pueda tener un monotributista se cuentan como asalariados privados, no acá. Número grande: último dato contra el mismo mes del año anterior (serie original). Abajo, desde noviembre 2023: serie desestacionalizada.", emp.cols, emp.linea);
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.");
     if (!emp) pobreza();
