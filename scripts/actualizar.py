@@ -357,7 +357,7 @@ INDS_BM = {
 
 
 def banco_mundial():
-    codigos = dict(PAISES, LCN="América Latina y el Caribe", WLD="Mundo")
+    codigos = dict(PAISES, LCN="América Latina y el Caribe", WLD="Mundo", USA="Estados Unidos", EUU="Unión Europea", CHN="China")
     pedidos = {cod: ("bm_" + cod,) + v for cod, v in INDS_BM.items()}
     faltan = {f: v for f, v in RESPALDO_BM.items() if "fmi_" + f not in MUNDO}
     for f, (cod, nombre, unidad, mejor) in faltan.items():
