@@ -24,6 +24,7 @@ window.IDIOMAS = [
   ["Desde", "Since", "Desde"],
   ["Ver gráficos", "See charts", "Ver gráficos"],
   ["Mapa de América Latina con los 10 países con que se compara Argentina", "Map of Latin America with the 10 countries Argentina is compared with", "Mapa da América Latina com os 10 países com que a Argentina é comparada"],
+  ["Mapa del mundo con Argentina resaltada", "World map with Argentina highlighted", "Mapa do mundo com a Argentina em destaque"],
   ["Comparativas con América Latina y el mundo →", "Comparisons with Latin America and the world →", "Comparações com a América Latina e o mundo →"],
   ["Último dato disponible de cada indicador y su período. La curva muestra los últimos dos años. Tocá una tarjeta para ver el gráfico.",
    "Latest available figure for each indicator and its period. The line shows the last two years. Tap a card to see its chart.",
