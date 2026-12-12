@@ -106,8 +106,6 @@ h1 em { font-style: normal; color: var(--accent); }
 @keyframes onda { from { transform: scale(.4); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
 .mapa text { font: 600 12.5px Inter, sans-serif; fill: var(--text-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .mapa text.ar { font-size: 15px; fill: var(--text); }
-.mapa .leyenda-mapa { display: block; text-align: center; margin-top: 6px; font-size: 14px; color: var(--text-2); text-decoration: none; }
-.mapa .leyenda-mapa:hover { color: var(--accent); }
 .hero { transition: opacity .55s ease, filter .55s ease, transform .55s ease; }
 .hero.saliendo { opacity: 0; filter: blur(14px); transform: translateY(-24px) scale(.985); }
 @keyframes aparecer { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -239,8 +237,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 14px; border-top: 1px
   .estado-top { gap: 8px; } .estado-top .vivo { display: none; }
   .hero { grid-template-columns: 1fr; }
   .mapa { max-width: 270px; margin: 4px auto 0; }
-  .mapa .leyenda-mapa { font-size: 13px; }
-  .mapa text { font-size: 15px; } .mapa text.ar { font-size: 18px; }
+    .mapa text { font-size: 15px; } .mapa text.ar { font-size: 18px; }
   h1 { font-size: clamp(38px, 11vw, 52px); }
   .lead { font-size: 16px; }
   .wrap { padding-bottom: 104px; }
@@ -282,7 +279,6 @@ footer { margin-top: 36px; color: var(--muted); font-size: 14px; border-top: 1px
         <circle class="onda" cx="369" cy="442" r="6"/><circle class="cap-ar" cx="369" cy="442" r="5.5"/>
         <text class="ar" x="355" y="468" text-anchor="end">Argentina</text>
       </svg>
-      <a class="leyenda-mapa" href="#region">Comparativas con América Latina y el mundo →</a>
     </div>
   </header>
 
