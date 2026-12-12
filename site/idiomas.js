@@ -16,7 +16,7 @@ window.IDIOMAS = [
   ["Modo oscuro", "Dark mode", "Modo escuro"],
   ["Modo claro / oscuro", "Light / dark mode", "Modo claro / escuro"],
   ["Argentina · datos oficiales y públicos", "Argentina · official and public data", "Argentina · dados oficiais e públicos"],
-  ["La economía argentina,", "The Argentine economy,", "A economia argentina,"],
+  ["La Economía Argentina,", "The Argentine Economy,", "A Economia Argentina,"],
   ["hoy.", "today.", "hoje."],
   ["Actividad, precios, salarios, dólar, reservas, pobreza y trabajo, actualizados todos los días. Desde 2017, y comparados con América Latina y el mundo.",
    "Activity, prices, wages, the dollar, reserves, poverty and jobs, updated every day. Since 2017, and compared with Latin America and the world.",
