@@ -11,6 +11,7 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";</scrip
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="idiomas.js"></script>
 <style>
 /* ===== Tema: oscuro por defecto (inspirado en paneles "night"), claro opcional con el botón ☀ ===== */
 :root {
@@ -53,7 +54,7 @@ a { color: var(--accent); }
 /* ---------- barra superior */
 .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 18px; position: sticky; top: 10px; z-index: 30; }
 .topbar .marca, .topbar .estado-top > :not(.tema) { transition: opacity .25s; }
-.topbar.flotando .marca, .topbar.flotando .estado-top > :not(.tema) { opacity: 0; pointer-events: none; }
+.topbar.flotando .marca, .topbar.flotando .estado-top > :not(.tema):not(.idiomas) { opacity: 0; pointer-events: none; }
 .topbar.flotando .pildoras { background: color-mix(in srgb, var(--solid) 80%, transparent); box-shadow: 0 10px 34px -12px rgba(0, 0, 0, .55); }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; font-size: 17px; }
 .marca svg { width: 28px; height: 28px; }
@@ -64,6 +65,12 @@ a { color: var(--accent); }
 .estado-top { justify-self: end; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-family: "JetBrains Mono", ui-monospace, monospace; }
 .vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: latido 2.4s infinite; flex: none; }
 @keyframes latido { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.idiomas { display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+.idiomas button { width: 30px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; display: grid; place-items: center; opacity: .55; transition: opacity .15s, background .15s; }
+.idiomas button svg { width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.idiomas button:hover { opacity: .9; }
+.idiomas button[aria-pressed="true"] { opacity: 1; background: var(--hover); }
+.topbar.flotando .estado-top > .idiomas { opacity: 1; pointer-events: auto; }
 .tema { position: relative; width: 62px; height: 32px; padding: 0; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; flex: none; }
 .tema:hover { border-color: var(--border-2); }
 .tema:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -228,6 +235,8 @@ footer { margin-top: 36px; color: var(--muted); font-size: 14px; border-top: 1px
   h2, details.metodo { scroll-margin-top: 14px; }
   .topbar .pildoras { display: none; }
   .estado-top .hora { display: none; }
+  .marca { font-size: 15px; white-space: nowrap; gap: 8px; } .marca svg { width: 24px; height: 24px; }
+  .estado-top { gap: 8px; } .estado-top .vivo { display: none; }
   .hero { grid-template-columns: 1fr; }
   .mapa { max-width: 270px; margin: 4px auto 0; }
   .mapa .leyenda-mapa { font-size: 13px; }
@@ -250,6 +259,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 14px; border-top: 1px
     <div class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 L13 8 L18 18 L21 13 L28 26 Z" fill="var(--accent)" opacity=".9"/><path d="M13 8 L18 18 L15 26 L4 26 Z" fill="var(--text)" opacity=".85"/></svg>Monitor económico</div>
     <div class="pildoras" id="pildoras"><a href="#hoy" class="activo">Hoy</a><a href="#explorador-t">Gráficos</a><a href="#region">Región</a><a href="#metodologia">Metodología</a></div>
     <div class="estado-top"><span class="vivo"></span><span class="hora" id="hora">Cargando…</span>
+      <div class="idiomas" id="idiomas" role="group" aria-label="Idioma"><button type="button" data-l="es" title="Español" aria-label="Español" lang="es"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.66" fill="#fff"/><circle cx="15" cy="10" r="2.2" fill="#f6b40e"/></svg></button><button type="button" data-l="en" title="English" aria-label="English" lang="en"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#b22234"/><path d="M0 3.08h30M0 6.15h30M0 9.23h30M0 12.3h30M0 15.38h30M0 18.46h30" stroke="#fff" stroke-width="1.54"/><rect width="13" height="10.77" fill="#3c3b6e"/></svg></button><button type="button" data-l="pt" title="Português" aria-label="Português" lang="pt"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27 10 15 17.5 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/></svg></button></div>
       <button class="tema" id="tema" type="button" role="switch" aria-checked="true" aria-label="Modo oscuro" title="Modo claro / oscuro"><span class="perilla"></span><svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg></button></div>
   </nav>
 
@@ -304,23 +314,27 @@ footer { margin-top: 36px; color: var(--muted); font-size: 14px; border-top: 1px
   <div id="rank"></div>
 
   <details class="metodo" id="metodologia"><summary>Metodología: cómo se calcula cada indicador</summary><div class="cuerpo"><dl>
-    <dt>Frecuencia</dt><dd>Cada dato se muestra con su período: día (dd/mm/aaaa), mes, trimestre (T) o semestre (S). Las fuentes publican con atraso propio: riesgo país y dólar mayorista, 1 día; reservas y base monetaria del BCRA, 2 a 3 días hábiles; actividad y salarios, unos 2 meses.</dd>
+    <dt>Frecuencia</dt><dd>Cada dato se muestra con su período: día, mes, trimestre o semestre. Las fuentes publican con atraso propio: riesgo país y dólar mayorista, 1 día; reservas y base monetaria del BCRA, 2 a 3 días hábiles; actividad y salarios, unos 2 meses; empleo registrado, 3 a 4 meses; comparaciones internacionales, 1 a 2 años.</dd>
     <dt>Variación interanual</dt><dd>Valor del período contra el mismo período del año anterior.</dd>
     <dt>Inflación</dt><dd>IPC nacional del INDEC, nivel general. Mensual: contra el mes anterior. Anualizada 3 meses: variación de los últimos 3 meses llevada a 12. Acumulada: contra diciembre del año anterior. Anual: diciembre contra diciembre y promedio del año contra el promedio del año anterior (la que usan el Banco Mundial y el FMI).</dd>
     <dt>Salario real</dt><dd>Índice de salarios total del INDEC (registrados y no registrados) dividido por el IPC, base diciembre 2016 = 100. El RIPTE y el salario mínimo reales se calculan igual.</dd>
-    <dt>Dólar</dt><dd>Blue: cotización informal de venta (ArgentinaDatos). Oficial: venta minorista del Banco Nación. Mayorista: Comunicación A 3500 del BCRA. En los gráficos, promedio mensual de los datos diarios; en las tarjetas, último dato del día.</dd>
-    <dt>Brecha cambiaria</dt><dd>Tarjeta: blue sobre oficial del último día disponible (y sobre el mayorista). Gráfico: promedio mensual del blue sobre promedio mensual del oficial.</dd>
+    <dt>Empleo registrado</dt><dd>SIPA de la Secretaría de Trabajo (planilla mensual de trabajo registrado), en miles de personas. Privado y público: asalariados registrados. Monotributistas: inscriptos en el monotributo, sin el monotributo social. Tarjeta: último mes contra el mismo mes del año anterior (serie original); abajo, cambio desde noviembre 2023 con la serie desestacionalizada.</dd>
+    <dt>Dólar</dt><dd>Oficial: venta minorista del Banco Nación. MEP: dólar bolsa. Blue: cotización informal de venta. Fuente: ArgentinaDatos. Mayorista: Comunicación A 3500 del BCRA. En los gráficos, promedio mensual de los datos diarios; en las tarjetas, último dato del día.</dd>
+    <dt>Brecha cambiaria</dt><dd>Tarjeta: MEP y blue sobre el oficial del mismo día. Gráfico: promedio mensual de cada uno sobre el promedio mensual del oficial.</dd>
     <dt>Dólar a precios de hoy</dt><dd>Blue de cada mes multiplicado por la inflación acumulada hasta el último IPC.</dd>
     <dt>Canasta en dólares</dt><dd>Canasta básica total de un adulto (GBA, INDEC) dividida por el blue promedio del mes. "Canastas que paga un salario": salario dividido por esa canasta.</dd>
     <dt>Plazo fijo real</dt><dd>Mensual: tasa a 30 días del BCRA (TNA × 30/365) contra la inflación de ese mes. Esperado: tasa efectiva anual contra la inflación a 12 meses del REM (mediana).</dd>
     <dt>Tasas</dt><dd>Plazo fijo, TAMAR, BADLAR y préstamos personales: tasa nominal anual, promedio mensual de los datos diarios del BCRA.</dd>
-    <dt>Comparación regional</dt><dd>Último dato de los últimos 10 años de cada país (Banco Mundial; FMI cuando responde). "Mejor/peor que la región": diferencia de más de 3% contra el promedio de América Latina, según si para ese indicador es mejor un valor alto o bajo. Puesto: entre Argentina, Brasil, Chile, Uruguay, México, Colombia, Perú, Paraguay, Bolivia y Ecuador.</dd>
+    <dt>Curvas de las tarjetas</dt><dd>Muestran la tendencia de los últimos 2 años (en el dólar, los últimos 120 días con dato; en la inflación acumulada, los meses del año en curso). Son de referencia: el valor exacto está en el número y en el gráfico.</dd>
+    <dt>Comparación internacional</dt><dd>Banco Mundial (y FMI cuando responde): los mismos indicadores con la misma metodología para todos los países; se toma el último dato de los últimos 10 años. Contra América Latina: promedio de la región que publica el Banco Mundial y puesto entre Argentina, Brasil, Chile, Uruguay, México, Colombia, Perú, Paraguay, Bolivia y Ecuador. Contra Estados Unidos, la Unión Europea (27 países), China o el Mundo: el dato del mismo año que Argentina, o el último publicado si ese año falta (se muestra el año). Mejor/peor: diferencia de más de 3% según si para ese indicador conviene un valor alto o bajo. Si un referente no publica un indicador, figura "sin dato": no se estima ni se completa.</dd>
+    <dt>Idiomas</dt><dd>Los textos están en español, inglés y portugués; los datos, las fuentes y los cálculos son los mismos en los tres idiomas.</dd>
   </dl></div></details>
 
   <footer>
     <p><strong>Fuentes:</strong> <a href="https://api.indec.gob.ar/">INDEC (API de datos)</a> y <a href="https://www.indec.gob.ar/">archivos de series del INDEC</a> ·
     <a href="https://www.bcra.gob.ar/">BCRA</a> (reservas, base monetaria, mayorista) ·
     <a href="https://argentinadatos.com/">ArgentinaDatos</a> (dólar y riesgo país) ·
+    <a href="https://www.argentina.gob.ar/trabajo/estadisticas">Secretaría de Trabajo</a> (empleo registrado, RIPTE y salario mínimo) ·
     <a href="https://www.imf.org/external/datamapper/">FMI, World Economic Outlook</a> ·
     <a href="https://data.worldbank.org/">Banco Mundial</a>.</p>
     <p>Indicadores calculados: salario real, inflación acumulada, anualizada y anual, brecha, dólar a precios de hoy y canasta en dólares. Se actualiza automáticamente todos los días. <a id="link_datos" href="data/datos.json">Descargar los datos (JSON)</a>.</p>
@@ -340,9 +354,40 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
   const URL_DATOS = FUENTE_DATOS.includes("TU_USUARIO") || location.hostname === "localhost" ? "data/datos.json" : FUENTE_DATOS;
   const $ = (id) => document.getElementById(id);
   const T = (t) => t, TI = (k, t) => t;
+  // ---------- idioma: es / en / pt. Los textos se escriben en español y se traducen con idiomas.js
+  const LOCS = { es: "es-AR", en: "en-US", pt: "pt-BR" };
+  let LANG = (() => { try { const g = localStorage.getItem("idioma"); if (LOCS[g]) return g; } catch (e) {}
+    const n = (navigator.language || "es").slice(0, 2); return n === "en" ? "en" : n === "pt" ? "pt" : "es"; })();
+  const MESES_L = { es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"] };
+  const FRASES = (window.IDIOMAS || []).slice().sort((a, b) => b[0].length - a[0].length);
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const RX = new RegExp("(?<![\\p{L}\\p{N}])(" + FRASES.map((f) => esc(f[0])).join("|") + ")(?![\\p{L}])", "gu");
+  const MAPA = Object.fromEntries(FRASES.map((f) => [f[0], f]));
+  const TX = (t) => LANG === "es" || t == null ? t : String(t).replace(RX, (m) => MAPA[m][LANG === "en" ? 1 : 2]);
+  // traduce los textos visibles (y title, placeholder, aria-label) guardando el original en español
+  const ORIG = new WeakMap(), ATRS = ["title", "placeholder", "aria-label"];
+  function traducir(raiz) {
+    const tw = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = raiz; n; n = tw.nextNode()) {
+      if (n.nodeType === 3) {
+        if (!/\p{L}/u.test(n.data) || (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))) continue;
+        let r = ORIG.get(n); if (!r || n.data !== r.out) r = { es: n.data };
+        r.out = TX(r.es); if (n.data !== r.out) n.data = r.out; ORIG.set(n, r);
+      } else if (n.nodeType === 1) {
+        if (n.id === "idiomas") continue;
+        for (const a of ATRS) if (n.hasAttribute(a)) {
+          const k = "data-es-" + a, t = "data-tx-" + a; if (!n.hasAttribute(k) || n.getAttribute(a) !== n.getAttribute(t)) n.setAttribute(k, n.getAttribute(a));
+          const v = TX(n.getAttribute(k)); n.setAttribute(a, v); n.setAttribute(t, v);
+        }
+      }
+    }
+  }
+  new MutationObserver((ms) => { if (LANG === "es") return; for (const m of ms) m.addedNodes.forEach((n) => traducir(n)); })
+    .observe(document.body, { childList: true, subtree: true });
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-  const nf = (d) => new Intl.NumberFormat("es-AR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const nf = (d) => new Intl.NumberFormat(LOCS[LANG], { minimumFractionDigits: d, maximumFractionDigits: d });
   const fPct = (v, d = 1, signo = false) => {
     if (v == null || isNaN(v)) return "s/d";
     const x = Math.abs(v * 100) < 0.5 * Math.pow(10, -d) ? 0 : v * 100;
@@ -351,10 +396,11 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
   const fNum = (v, d = 0) => v == null || isNaN(v) ? "s/d" : nf(d).format(v);
   const per = (k) => {
     if (!k) return "";
-    if (/^\d{4}-\d{2}$/.test(k)) return MESES[+k.slice(5) - 1] + " " + k.slice(0, 4);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return k.slice(8) + "/" + k.slice(5, 7) + "/" + k.slice(0, 4);
-    if (/-T\d$/.test(k)) return k.slice(-1) + ".º trim " + k.slice(0, 4);
-    if (/-S\d$/.test(k)) return k.slice(-1) + ".º sem " + k.slice(0, 4);
+    const M = MESES_L[LANG], a = k.slice(0, 4), q = k.slice(-1);
+    if (/^\d{4}-\d{2}$/.test(k)) return M[+k.slice(5) - 1] + " " + a;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return LANG === "en" ? `${M[+k.slice(5, 7) - 1]} ${+k.slice(8)}, ${a}` : k.slice(8) + "/" + k.slice(5, 7) + "/" + a;
+    if (/-T\d$/.test(k)) return LANG === "en" ? `Q${q} ${a}` : LANG === "pt" ? `${q}º tri ${a}` : `${q}.º trim ${a}`;
+    if (/-S\d$/.test(k)) return LANG === "en" ? `H${q} ${a}` : LANG === "pt" ? `${q}º sem ${a}` : `${q}.º sem ${a}`;
     return k;
   };
 
@@ -371,8 +417,10 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
   }
   $("link_datos").href = URL_DATOS;
   const fecha = new Date(D.actualizado);
-  $("actualizado").textContent = "Actualizado: " + fecha.toLocaleString("es-AR", { dateStyle: "long", timeStyle: "short" });
-  $("hora").textContent = "Actualizado " + fecha.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const ponerFecha = () => { const w = { es: "Actualizado", en: "Updated", pt: "Atualizado" }[LANG];
+    $("actualizado").textContent = w + ": " + fecha.toLocaleString(LOCS[LANG], { dateStyle: "long", timeStyle: "short" });
+    $("hora").textContent = w + " " + fecha.toLocaleString(LOCS[LANG], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
+  ponerFecha();
 
   const S = (id) => (D.series[id] && D.series[id].datos) || {};
   const V = (id) => (D.derivados && D.derivados[id]) || {};
@@ -451,7 +499,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     [k, v] = ult(S("desocupacion"));
     add("Desocupación", v == null ? "s/d" : fNum(v, 1) + "%", `${per(k)} · hace un año: ${hace12(S("desocupacion"), k) == null ? "s/d" : fNum(hace12(S("desocupacion"), k), 1) + "%"}`, "EPH del INDEC: desocupados sobre población activa, por trimestre.", S("desocupacion"));
     if (!emp) pobreza();
-    const dia = (id) => Object.assign({ ...((D.series[id] || {}).diario || {}) }, { __n: 120 }), dd = (id) => (D.series[id] || {}).ultimo_diario, fd = (x) => x ? x.fecha.split("-").reverse().join("/") : "";
+    const dia = (id) => Object.assign({ ...((D.series[id] || {}).diario || {}) }, { __n: 120 }), dd = (id) => (D.series[id] || {}).ultimo_diario, fd = (x) => x ? per(x.fecha) : "";
     const o = dd("oficial"), m = dd("mep"), b = dd("blue");
     const br = (x) => x && o && o.valor ? fPct(x.valor / o.valor - 1) : "s/d";
     grupo("Dólar", emp ? 2 : 3, "a:dolares", "Venta del último día. Oficial: minorista del Banco Nación. MEP: dólar bolsa. Blue: informal. Fuente: ArgentinaDatos. Brecha: cada uno sobre el oficial del mismo día.",
@@ -459,7 +507,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       `Brecha con el oficial: MEP <b>${br(m)}</b> · Blue <b>${br(b)}</b>`);
     if (emp) pobreza();
     const rd = D.series.riesgo && D.series.riesgo.ultimo_diario;
-    add("Riesgo país", rd ? fNum(rd.valor) + " <small>pb</small>" : "s/d", rd ? "cierre del " + rd.fecha.split("-").reverse().join("/") : "", "EMBI de JP Morgan para Argentina, último dato publicado por ArgentinaDatos (llega con un día de atraso).", Object.fromEntries(Object.entries((D.series.riesgo || {}).diario || {}).sort().slice(-250)));
+    add("Riesgo país", rd ? fNum(rd.valor) + " <small>pb</small>" : "s/d", rd ? "cierre del " + per(rd.fecha) : "", "EMBI de JP Morgan para Argentina, último dato publicado por ArgentinaDatos (llega con un día de atraso).", Object.fromEntries(Object.entries((D.series.riesgo || {}).diario || {}).sort().slice(-250)));
     const res = D.series.reservas && D.series.reservas.diario;
     if (res) {
       const [kr, vr] = ult(res), d = new Date(kr); d.setFullYear(d.getFullYear() - 1);
@@ -481,7 +529,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     if (R && Object.keys(Q).length) {
       const col = { crece: "--ok", alerta: "--warn", recesion: "--neg" }[R.estado];
       const txtE = { crece: "Sin recesión técnica", alerta: "Alerta: un trimestre en caída", recesion: "Recesión técnica" }[R.estado];
-      const tq = (k) => k.slice(-1) + ".º trim " + k.slice(0, 4);
+      const tq = per;
       const ult4 = Object.keys(Q).sort().slice(-4);
       const [km, vm] = ult(V("emae_desest_m"));
       $("recesion").innerHTML = `<div class="estado-r"><span class="punto" style="background:${css(col)}"></span>${txtE}</div>
@@ -528,15 +576,15 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
     vacio(el, !keys.length);
     if (!keys.length) return;
     const opt = base();
-    opt.scales.y.ticks.callback = (v) => fmt(v);
-    opt.plugins.tooltip.callbacks = { label: (c) => ` ${c.dataset.label}: ${c.parsed[extra.horizontal ? "x" : "y"] == null ? "s/d" : fmt(c.parsed[extra.horizontal ? "x" : "y"])}` };
+    opt.scales.y.ticks.callback = (v) => TX(fmt(v));
+    opt.plugins.tooltip.callbacks = { label: (c) => ` ${c.dataset.label}: ${c.parsed[extra.horizontal ? "x" : "y"] == null ? TX("s/d") : TX(fmt(c.parsed[extra.horizontal ? "x" : "y"]))}` };
     if (series.length === 1) opt.plugins.legend.display = false;
     if (extra.horizontal) {
       opt.indexAxis = "y";
       opt.scales.x.ticks.callback = (v) => fmt(v);
       opt.scales.x.grid = { color: css("--grid") };
       opt.scales.y.grid = { display: false };
-      opt.scales.y.ticks.callback = function (v) { const l = this.getLabelForValue(v); return l.length > 28 ? l.slice(0, 27) + "…" : l; };
+      opt.scales.y.ticks.callback = function (v) { const l = TX(this.getLabelForValue(v)); return l.length > 28 ? l.slice(0, 27) + "…" : l; };
       opt.interaction = { mode: "nearest", intersect: true };
     }
     charts[id] = new Chart(el, {
@@ -544,7 +592,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       data: {
         labels: extra.horizontal ? keys : keys.map(per),
         datasets: series.map((s) => ({
-          label: s.label, data: keys.map((k) => s.data[k] ?? null), spanGaps: true,
+          label: TX(s.label), data: keys.map((k) => s.data[k] ?? null), spanGaps: true,
           ...(() => { const c = css(s.color);   // barras de una sola serie: negativos en rojo, positivos en azul
             if (tipo === "line" && series.length === 1) return { borderColor: c, fill: "start", backgroundColor: (ctx) => { const a = ctx.chart.chartArea; if (!a) return "transparent";
               const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, conAlfa(c, 0.30)); g.addColorStop(1, conAlfa(c, 0)); return g; } };
@@ -681,7 +729,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
           if (ref == null && vals.length) ref = vals.reduce((t, x) => t + x[1], 0) / vals.length;
           if (m.mejor && vals.length > 1) {
             const orden = [...vals].sort((x, y) => m.mejor === "alto" ? y[1] - x[1] : x[1] - y[1]);
-            puesto = `${orden.findIndex((x) => x[0] === "Argentina") + 1}.º ${T("de")} ${orden.length}`;
+            const np = orden.findIndex((x) => x[0] === "Argentina") + 1; puesto = LANG === "en" ? `#${np} of ${orden.length}` : LANG === "pt" ? `${np}º de ${orden.length}` : `${np}.º de ${orden.length}`;
             mejor = `${T(orden[0][0])} <span class="chico">${fmt(orden[0][1])}</span>`;
           }
         } else {
@@ -784,7 +832,7 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
         datasets: paises.map((p) => {
           const col = COLOR[p] ? css(COLOR[p]) : GRISES[gi++ % GRISES.length];
           return {
-            label: p, data: anios.map((a) => m.paises[p][a] ?? null), spanGaps: true, hidden: !VISIBLES.includes(p),
+            label: TX(p), data: anios.map((a) => m.paises[p][a] ?? null), spanGaps: true, hidden: !VISIBLES.includes(p),
             borderColor: col, backgroundColor: col,
             borderWidth: p === "Argentina" ? (oscuro() ? 3.5 : 3) : (oscuro() ? 2.5 : 2), pointRadius: 2.5, pointHoverRadius: 5, tension: 0.2,
             segment: { borderDash: (ctx) => proj && +anios[ctx.p1DataIndex] >= proj ? [6, 4] : undefined }
@@ -798,7 +846,14 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
   $("log").onchange = explorar;
 
   function todo() { kpis(); ranking(); lista(); explorar(); }
-  todo();
+  function ponerIdioma(l) {
+    LANG = l; document.documentElement.lang = l === "es" ? "es-AR" : l === "pt" ? "pt-BR" : "en";
+    try { localStorage.setItem("idioma", l); } catch (e) {}
+    $("idiomas").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === l)));
+    ponerFecha(); todo(); traducir(document.body);
+  }
+  $("idiomas").querySelectorAll("button").forEach((b) => b.onclick = () => ponerIdioma(b.dataset.l));
+  ponerIdioma(LANG);
   $("desde").onchange = explorar;
   const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     LUNA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg>';
