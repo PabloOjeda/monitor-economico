@@ -872,8 +872,13 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
   addEventListener("scroll", () => { marcar(); flotar(); }, { passive: true }); marcar(); flotar();
   // portada 2 segundos y después pasa sola a "Hoy": la portada se difumina y las tarjetas aparecen en cascada.
   // No se activa si la persona ya bajó por su cuenta o entró con un enlace a una sección.
-  if (!location.hash) setTimeout(() => {
-    if (scrollY > 40) return;
+  // al recargar siempre arranca en la portada: se ignora la posición guardada y el #sección que dejan los botones
+  const SECS_IDS = ["hoy", "explorador-t", "region", "metodologia"];
+  if (SECS_IDS.includes(location.hash.slice(1))) history.replaceState(null, "", location.pathname + location.search);
+  let seMovio = false;
+  ["wheel", "touchmove", "keydown"].forEach((ev) => addEventListener(ev, () => { seMovio = true; }, { once: true, passive: true }));
+  if (!location.hash) { scrollTo(0, 0); setTimeout(() => {
+    if (seMovio) return;
     const hero = document.querySelector(".hero");
     hero.classList.add("saliendo");
     setTimeout(() => {
@@ -885,7 +890,14 @@ const FUENTE_DATOS = "https://raw.githubusercontent.com/PabloOjeda/monitor-econo
       hero.classList.remove("saliendo");
       setTimeout(() => document.body.classList.remove("entrando"), 1400);
     }, 550);
-  }, Math.max(300, 2000 - performance.now()));
+  }, Math.max(300, 2000 - performance.now())); }
+  // los botones de secciones mueven la página sin dejar #sección en la dirección
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+    const el = document.getElementById(a.getAttribute("href").slice(1)); if (!el) return;
+    e.preventDefault(); seMovio = true;
+    if (el.tagName === "DETAILS") el.open = true;
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }));
 })();
 </script>
 </body>
